@@ -20,16 +20,16 @@
 ! parallel_log   logical Set true in parallel jobs for a single log file 
 !-------------------------------------------------------------------------!
 &bfm_nml          
-    bio_calc      =  .TRUE.            
-    bfm_init      =  0                 
-    bfm_rstctl    =  .FALSE.           
-    bio_setup     =  3                 
-    out_fname     =  'BFM_standalone'  
-    out_dir       =  '.'               
-    out_title     =  'BFM_STANDALONE'  
-    in_rst_fname  =  'in_bfm_restart'  
-    out_delta     =  300               
-    parallel_log  =  .FALSE.           
+    bio_calc      =  .TRUE.                    
+    bfm_init      =  0                         
+    bfm_rstctl    =  .FALSE.                   
+    bio_setup     =  1                         
+    out_fname     =  'BFM_standalone_pelagic'  
+    out_dir       =  '.'                       
+    out_title     =  'BFM_STANDALONE_PELAGIC'  
+    in_rst_fname  =  'in_bfm_restart'          
+    out_delta     =  300                       
+    parallel_log  =  .FALSE.                   
 /                 
 
 
@@ -38,11 +38,16 @@
 ! Global Switches : turn on/off or choose model components 
 ! NAME                          KIND    DESCRIPTION
 ! CalcPelagicFlag               logical Pelagic System
-! CalcBenthicFlag               logical Benthic system
-!    Selected using fortran MACROS from compset configuration :
-!      BENTHIC_BIO    : Benthic organisms and intermediate complexity nutrient regeneration
-!      BENTHIC_FULL   : Benthic organisms and full nutrient regeneration (early diagenesis)
-! CalcTransportFlag             logical Compute Transport Term (when coupled with a OGCM)
+! CalcBenthicFlag               numeric Benthic system
+!                                       0 = No Benthic System
+!                                       The following are Not Yet Activated
+!                                       1 = Simple Benthic Return
+!                                       2 = Benthic organisms and intermediate 
+!                                           complexity nutrient regeneration 
+!                                       3 = Benthic organisms and full nutrient 
+!                                           regeneration (early diagenesis)
+! CalcTransportFlag             logical Compute Transport Term (when coupled
+!                                       with a OGCM)
 ! CalcConservationFlag          logical Mass Conservation Check
 ! CalcPhytoPlankton             logical Pelagic Phytoplankton (vector)
 ! CalcPelBacteria               logical Pelagic Bacteria (vector)
@@ -77,8 +82,8 @@
 !-------------------------------------------------------------------------!
 &Param_parameters                
     CalcPelagicFlag              =  .TRUE.     
-    CalcBenthicFlag              =  .TRUE.     
-    CalcConservationFlag         =  .TRUE.     
+    CalcBenthicFlag              =  0          
+    CalcConservationFlag         =  .FALSE.    
     CalcTransportFlag            =  .FALSE.    
     CalcPhytoPlankton(1)         =  .TRUE.     
     CalcPhytoPlankton(2)         =  .TRUE.     
@@ -90,7 +95,7 @@
     CalcMesoZooPlankton(1)       =  .TRUE.     
     CalcMesoZooPlankton(2)       =  .TRUE.     
     CalcPelChemistry             =  .TRUE.     
-    AssignPelBenFluxesInBFMFlag  =  .TRUE.     
+    AssignPelBenFluxesInBFMFlag  =  .FALSE.    
     AssignAirPelFluxesInBFMFlag  =  .TRUE.     
     ChlDynamicsFlag              =  2          
     p_small                      =  1.0e-20    
@@ -105,63 +110,23 @@
 
 
 
-! Param_parameters_ben !-------------------------------------------------------
-! Benthic flags and parameters :
-&Param_parameters_ben  
-    p_poro0            =  0.7    
-    p_d_tot            =  0.30   
-    p_d_tot_2          =  0.35   
-    p_clD1D2m          =  0.01   
-    p_clDxm            =  0.001  
-    p_q10diff          =  1.49   
-/                      
-
-
-
 ! bfm_init_nml !-------------------------------------------------------------------------!
 !Pelagic initialisation of standard variables
 !<variablename>0 = <realvalue>
-!
-! Initialization with InitVar structure 
-!----------------------------------------
-! NOTE:
-! This part is still experimental and will be improved in the future
-!----------------------------------------
-! BFM variable information for data input
-! available fields:
-! integer init: select the initialization
-!               0 = homogeneous
-!               1 = analytical (linear)
-!               2 = from file
-! options for init==1
-!   real anv1: value in the surface layer
-!   real anz1: thickness of the surface layer
-!   real anv2: value in the bottom layer
-!   real anz2: starting depth of the bottom layer
-! options for init==2 
-! * Options currently used when coupled with NEMO
-!   logical obc: variable has open boundary data
-!   logical sbc: variable has surface boundary data
-!   logical cbc: variable has coastal boundary data
-! * Options not used when coupled with NEMO because
-!   overridden by values in namelist_top_cfg
-!   char filename: name of the input file
-!   char  varname: name of the var in input file
 !-------------------------------------------------------------------------!
 ! Index of parameters for using inside InitVar structure
-!   O2o=1, N1p=2, N3n=3, N4n=4, O4n=5, N5s=6, N6r=7, B1c=8, B1n=9, 
-!   B1p=10, P1c=11, P1n=12, P1p=13, P1l=14, P1s=15, P2c=16, P2n=17, P2p=18, 
-!   P2l=19, P3c=20, P3n=21, P3p=22, P3l=23, P4c=24, P4n=25, P4p=26, P4l=27, 
-!   Z3c=28, Z3n=29, Z3p=30, Z4c=31, Z4n=32, Z4p=33, Z5c=34, Z5n=35, Z5p=36, 
-!   Z6c=37, Z6n=38, Z6p=39, R1c=40, R1n=41, R1p=42, R2c=43, R3c=44, R6c=45, 
-!   R6n=46, R6p=47, R6s=48, O3c=49, O3h=50, O5c=51, ETW=52, ESW=53, ERHO=54, 
-!   EIR=55, ESS=56, EPR=57, Depth=58, Volume=59, Area=60, DIC=61, CO2=62, pCO2=63, 
-!   HCO3=64, CO3=65, ALK=66, pH=67, OCalc=68, OArag=69, totpelc=70, totpeln=71, totpelp=72, 
-!   totpels=73, cxoO2=74, eO2mO2=75, Chla=76, flPTN6r=77, flN3O4n=78, flN4N3n=79, sediR2=80, sediR6=81, 
-!   sediO5=82, xEPS=83, ABIO_eps=84, dissO5c=85, ETAUB=165, EPCO2air=166, CO2airflux=167, Area2d=168, ThereIsLight=169, 
-!   SUNQ=170, EWIND=171, EICE=172, totsysc=173, totsysn=174, totsysp=175, totsyss=176, Q1c=330, Q1n=331, 
-!   Q1p=332, Q11c=333, Q11n=334, Q11p=335, Q6c=336, Q6n=337, Q6p=338, Q6s=339, Q16c=340, 
-!   Q16n=341, Q16p=342, Q16s=343, totbenc=344, totbenn=345, totbenp=346, totbens=347, 
+!   EPCO2air=1, O2o=1, ETW=1, ESW=2, N1p=2, CO2airflux=2, N3n=3, ERHO=3, Area2d=3, 
+!   N4n=4, ThereIsLight=4, EIR=4, SUNQ=5, O4n=5, PAR_phyto1=5, EWIND=6, PAR_phyto2=6, N5s=6, 
+!   totsysc=7, N6r=7, PAR_phyto3=7, PAR_phyto4=8, B1c=8, EICE=8, totsysn=9, B1n=9, PAR=9, 
+!   ESS=10, totsysp=10, B1p=10, P1c=11, totsyss=11, Depth=11, EPR=12, P1n=12, P1p=13, 
+!   Volume=13, Area=14, P1l=14, P1s=15, DIC=15, P2c=16, CO2=16, pCO2=17, P2n=17, 
+!   HCO3=18, P2p=18, CO3=19, P2l=19, P3c=20, ALK=20, P3n=21, pH=21, OCalc=22, 
+!   P3p=22, OArag=23, P3l=23, P4c=24, totpelc=24, totpeln=25, P4n=25, totpelp=26, P4p=26, 
+!   totpels=27, P4l=27, Z3c=28, cxoO2=28, eO2mO2=29, Z3n=29, Z3p=30, Chla=30, Z4c=31, 
+!   ffCO2=31, flPTN6r=32, Z4n=32, flN3O4n=33, Z4p=33, Z5c=34, flN4N3n=34, Z5n=35, sediR2=35, 
+!   Z5p=36, sediR6=36, Z6c=37, sediO5=37, xEPS=38, Z6n=38, ABIO_eps=39, Z6p=39, R1c=40, 
+!   R1n=41, R1p=42, R1l=43, R2c=44, R2l=45, R3c=46, R3l=47, R6c=48, R6n=49, 
+!   R6p=50, R6s=51, O3c=52, O3h=53, O5c=54, 
 &bfm_init_nml  
     O2o0       =  300.0     
     N1p0       =  1.0       
@@ -171,7 +136,6 @@
     N6r0       =  1.0       
     O3c0       =  27060.00  
     O3h0       =  2660.0    
-    O5c0       =  1.0e-3    
     O4n0       =  200.0     
     P1c0       =  1.0       
     P2c0       =  1.0       
@@ -190,27 +154,14 @@
 
 
 
-! bfm_init_nml_ben !-------------------------------------------------------------------------!
-!Benthic initialisation of standard variables
-!<variablename>0 = <realvalue>
-!-------------------------------------------------------------------------!
-&bfm_init_nml_ben  
-    Q1c0           =  10.0     
-    Q11c0          =  0.0      
-    Q6c0           =  10000.0  
-    Q16c0          =  0.0      
-/                  
-
-
-
 ! bfm_save_nml !-------------------------------------------------------------------------!
 ! Stored variables
 !ave_save: average values over the output interval
 !var_save: instantaneous value at the output interval
 !-------------------------------------------------------------------------!
 &bfm_save_nml  
-    var_save   =  ''     
-    ave_save   =  'ETW'  'EIR'  'xEPS'  'DIC'  'pCO2'  'O3c'  'O3h'  'O5c'  'OCalc'  'OArag'  'pH'  'Chla'  'O2o'  'N1p'  'N3n'  'N4n'  'N5s'  'B1c'  'B1n'  'B1p'  'P1c'  'P2c'  'P3c'  'P4c'  'P1l'  'P2l'  'P3l'  'P4l'  'P1n'  'P2n'  'P3n'  'P4n'  'P1p'  'P2p'  'P3p'  'P4p'  'Z3c'  'Z4c'  'Z5c'  'Z6c'  'Z3n'  'Z4n'  'Z5n'  'Z6n'  'Z3p'  'Z4p'  'Z5p'  'Z6p'  'R1c'  'R1n'  'R1p'  'R6c'  'R6n'  'R6p'  'R6s'  'P1s'  'jsurO3c'  'jsurO2o'  'ruPPYc'  'ruZOOc'  'resPBAc'  'resZOOc'  'resPPYc'  'ruPPYn'  'ruPPYp'  'ruPPYs'  'exPPYc'  'remZOOn'  'remZOOp'  'remPBAn'  'remPBAp'  'Q6c'  'Q6n'  'Q6p'  'Q6s'  'Q1c'  'Q1n'  'Q1p'  
+    var_save   =  ''  
+    ave_save   =  ''  
 /              
 
 

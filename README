@@ -99,7 +99,13 @@
 
 	aquabc	runs the AQUABC ecological model (32 state variables).
 
-	bfm	runs the BFM ecological model (Celia is working on it).
+	bfm	runs the BFM ecological model (54 pelagic state variables)
+		with a simple benthic box under every box (9 variables).
+		Water-benthos exchange (deposition, resuspension,
+		diffusion) is the one of the shyfemcm-bfm coupler. Needs
+		gestas compiled with BFM_HOME set (see below). Input files
+		are like the ones for weutro: gestas -bfm input_file.
+		An example is in test/bfm.
 
     Credits:
 
@@ -107,7 +113,7 @@
 	transport model. With him, also the first coupling of
 	GESTAS to AQUABC has been realized.
 
-	Credits also go to the OGS team (Donata Mealku Canu, Isabella
+	Credits also go to the OGS team (Donata Melaku Canu, Isabella
 	Scroccaro, Celia Laurent, Leslie Aveytua Alcazar) who enabled
 	me through partial funding to finish GESTAS and test it with
 	data coming from their applications.
@@ -137,6 +143,30 @@ make help	gives help on available make targets
 make compile	compiles the model
 make clean	deletes object and executable files in all subdirectories
 make cleanall	as clean, but cleans also libraries
+
+To run the bfm module gestas must be linked with the BFM library.
+Set BFM_HOME to the compiled BFM (pelagic configuration, e.g.,
+bfm54-4shyfemcm with OGS_PELAGIC) and compile with the same compiler
+used for BFM (BFM_FC, default mpif90) and its netcdf (NETCDF_DIR):
+
+	export BFM_HOME=/path/to/bfm54-4shyfemcm
+	make
+
+Running the bfm test case (test/bfm)
+====================================
+
+test/bfm contains example input for the bfm module: bfm_input.txt
+(list of input files), bfm_param.nml (bfm0d parameters), bfm_init.txt
+and bfm_bound.txt (54 pelagic values), and the BFM namelists.
+
+	cp test/bfm/* run_dir/		(run_dir has sim.boxes.*.txt)
+	cd run_dir
+	edit bfm_input.txt: one line boundN: bfm_bound.txt for every
+				open boundary N of the simulation
+	gestas -bfm bfm_input.txt sim
+
+Results: pelagic in fort.601-654, benthic in fort.661-669, total
+mass in fort.950 (pelagic) and fort.960 (benthic).
 
 #------------------------------------------------------------------------
 

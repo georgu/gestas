@@ -33,6 +33,7 @@
 !
 ! 01.01.2024    ggu     written from scratch
 ! 27.10.2026    ggu     pass bw to read_input_file_names()
+! 15.12.2026    clc     input file names also used by bfm
 
 !************************************************************
 
@@ -410,7 +411,7 @@
 
 	if( .not. bdebug ) return
 
-	write(6,*) 'information from weutro input file:'
+	write(6,*) 'information from input file: ',trim(input_file)
 	write(6,*) '  param: ',trim(param_file)
 	write(6,*) '  init: ',trim(init_file)
 	write(6,*) '  bound: '

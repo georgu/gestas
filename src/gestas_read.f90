@@ -159,7 +159,8 @@
 
 	read(iu,*)
 	do ib=1,nbox
-	  read(iu,*) i,temp(ib),salt(ib),cspeed(ib),znew(ib),a,a,vnew(ib)
+	  read(iu,*) i,temp(ib),salt(ib),cspeed(ib),znew(ib),a,bstress(ib)  &
+     &				,vnew(ib)
 	  if( ib /= i ) stop 'error stop read_2d_record: ib/=i'
 	end do
 

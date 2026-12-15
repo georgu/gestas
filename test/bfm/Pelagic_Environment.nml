@@ -9,8 +9,8 @@
 !                            1 = Light at the top of the cell
 !                            2 = Light in the middle of the cell
 !                            3 = Average Light in the cell
-! ChlAttenFlag       numeric Choose the PAR attenuation due to Chl
-!                            1 = broadband linear attenuation
+! ChlAttenFlag	     numeric Choose the PAR attenuation due to Chl
+!                            1 = broadband linear attenuation 
 !                            2 = 3-band tabulated attenuation coefficients
 !                                (Morel, 1988; Lengaigne et al, 2007)
 ! p_PAR        [-]           Fraction of Photosynthetically Available Radiation
@@ -24,7 +24,7 @@
 !-------------------------------------------------------------------------!
 &PAR_parameters        
     LightPeriodFlag    =  1        
-    LightLocationFlag  =  3        
+    LightLocationFlag  =  2        
     ChlAttenFlag       =  1        
     p_PAR              =  0.40     
     p_eps0             =  0.0435   
@@ -55,11 +55,8 @@
 ! p_q10R6N7   [-]              Q10 temperature dependence
 ! p_sR6N7     [1/d]            Specific remineralization rate of particulate
 ! p_sR1N7     [1/d]            Specific remineralization rate of dissolved
-! p_scavOrg   [m3 mgC-1 d-1]   Specific scavenging rate on organic matter
-! p_scavIng   [1/d]            Specific scavenging rate inorganic complex
-! p_N7fLigand [umolFe/m3]      Iron Ligand reference concentration in seawater
-! p_rDust     [m/d]            Dust sinking speed below surface (=0 not used)
-! p_rN7fsed   [umolFe/m2/d]    Iron released from seabed sediments (=0 not used)
+! p_scavN7f   [1/d]            Specific scavenging rate
+! p_N7fsol    [umolFe/m3]      Solubility concentration
 !-------------------------------------------------------------------------!
 &PelChem_parameters  
     p_q10N4N3        =  2.367  
@@ -70,7 +67,7 @@
     p_clN6r          =  1.0    
     p_rPAo           =  1.0    
     p_q10R6N5        =  1.49   
-    p_sR6N5          =  0.02   
+    p_sR6N5          =  0.1    
 /                    
 
 
@@ -83,18 +80,16 @@
 ! PelGlobal_parameters !-------------------------------------------------------------------------!
 ! Sinking rates of Pelagic Variables
 !  : for mem_PelGlobal filled by InitPelGlobal
-! NAME         [UNIT]/KIND            DESCRIPTION
-! p_rR6m          [m/d]         detritus sinking rate
-! p_rO5m          [m/d]         calcite sinking rate
-! KSINK_rPPY       [m]          prescribe sinking rate for phytoplankton below this
-!                               depth threshold to p_rR6m value. Use 0.0 to disable.
-! AggregateSink   logic         use aggregation = true to enhance the sink rate
-!                               and bypass the prescribed sinking
-! depth_factor     [m]          depth factor for aggregation method
+! NAME           UNIT      DESCRIPTION
+! p_rR6m         [m/d]   detritus sinking rate
+! KSINK_rPPY      [m]    prescribe sinking rate for phytoplankton below this
+!                        depth threshold to p_rR6m value. Use 0.0 to disable.
+! AggregateSink  logic   use aggregation = true to enhance the sink rate
+!                        and bypass the prescribed sinking
+! depth_factor    [m]    depth factor for aggregation method
 !-------------------------------------------------------------------------!
 &PelGlobal_parameters  
     p_rR6m             =  5.0      
-    p_rO5m             =  30.0     
     KSINK_rPPY         =  150.0    
     AggregateSink      =  .FALSE.  
     depth_factor       =  2000.0   

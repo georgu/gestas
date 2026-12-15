@@ -1,0 +1,40 @@
+! parameters of the bfm0d module of gestas
+! (default values, the ones of the shyfemcm-bfm coupler)
+! namelists or entries not given keep the default values
+
+&bfm0d
+  dtmax = 3600.          ! [s] max time step for reactions (sub-steps)
+  hmin = 0.05            ! [m] no reactions in boxes shallower than this
+  bverbose = .true.      ! write warnings
+/
+
+&water
+  eps0 = 0.04            ! [1/m] pure water light extinction
+  eps1 = 0.0088          ! [m2/mgChl] phytoplankton extinction
+  eps2 = 0.05            ! turbidity extinction
+  eps3C = 0.0025         ! [m2/mgC] detritus (R6c) extinction
+  turbidity = 0.         ! constant turbidity
+  density = 1025.        ! [kg/m3]
+  ph = 8.0
+  co2air = 390.          ! [ppm]
+  photoperiod = 24.      ! [h]
+  wsink_R6 = 3.0         ! [m/day] sinking speed of R6
+/
+
+&benthos
+  benthic_thickness = 0.5          ! [m]
+  rateC  = 189216000.              ! [s] R6c -> O3c (6 years)
+  rateN  = 189216000.              ! [s] R6n -> N4n
+  rateP  = 189216000.              ! [s] R6p -> N1p
+  rateSi = 189216000.              ! [s] R6s -> N5s
+  ben_init = 3.0, 30.0, 200.0, 8.0, 48000.0, 0.0, 0.0, 0.0, 0.0
+             ! N1p N3n N4n N5s O3c R6c R6n R6p R6s
+/
+
+&flux_wat_ben
+  tau_depos = 0.8        ! [Pa] critical stress for deposition
+  tau_resusp = 0.6       ! [Pa] critical stress for resuspension
+  resusp_rate_coeff = 1.0e-5
+  porosity = 0.7
+  tortuosity = -1.       ! <= 0: sqrt(1-ln(porosity**2))
+/

@@ -13,7 +13,7 @@
 !-------------------------------------------------------------------------
 &standalone_nml  
     nboxes       =  1       
-    indepth      =  10.0    
+    indepth      =  5.0     
     latitude     =  45.0    
     longitude    =  13.5    
     maxdelt      =  8640.0  
@@ -69,14 +69,6 @@
 !use_external_data logical Read external data (user defined)
 !data_file	   char	   Filename for external data
 !
-!Bottom boundary conditions for benthic-only simulations
-!(not used in pelagic simulations)
-!botdep_c       real    Organic carbon deposition rate (mg C m^-2 d^-1)
-!botdep_n       real    Organic nitrogen deposition rate (mmol m^-2 d^-1)
-!botdep_p       real    Organic phosphorus deposition rate (mmol m^-2 d^-1)
-!botdep_si      real    Organic silicate deposition rate (mmol m^-2 d^-1)
-!botox_o       real    Pelagic oxygen ventilation rate (mmol m^-2 d^-1)
-!
 !-------------------------------------------------------------------------!
 &forcings_nml          
     forcing_method     =  1        
@@ -93,11 +85,6 @@
     forcing_file       =  ''       
     use_external_data  =  .false.  
     data_file          =  ''       
-    botdep_c           =  0.0      
-    botdep_n           =  0.0      
-    botdep_p           =  0.0      
-    botdep_si          =  0.0      
-    botox_o            =  0.0      
 /                      
 
 
