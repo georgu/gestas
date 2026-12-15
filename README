@@ -99,7 +99,7 @@
 
 	aquabc	runs the AQUABC ecological model (32 state variables).
 
-	bfm	runs the BFM ecological model (not yet ready).
+	bfm	runs the BFM ecological model (Celia is working on it).
 
     Credits:
 
