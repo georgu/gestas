@@ -344,28 +344,82 @@
 	end
 
 !************************************************************
+
+	subroutine make_range_of_files(filename,iubase,n,text)
+
+! make range of files
+
+	implicit none
+
+	character*(*) filename
+	integer iubase			!base unit
+	integer n			!max number of files
+	character*(*) text
+
+        character*80 siu1,siu2
+        character*80 text1,text2
+
+        write(siu1,'(i3)') iubase + 1
+        write(siu2,'(i3)') iubase + n
+
+	text1 = trim(filename) // '.' // trim(siu1)
+	text2 = trim(filename) // '.' // trim(siu2)
+
+	text = trim(text1) // '-' // trim(text2)
+
+	end
+
+!************************************************************
 !************************************************************
 !************************************************************
 
-        subroutine read_input_file_names(input_file &
+	subroutine get_input_file_name(nf,file_list,key,name)
+
+! extracts file name from list
+
+	integer nf
+	character*(*) file_list(2,nf)
+	character*(*) key 
+	character*(*) name 
+
+	integer i
+
+	name = ' '
+
+	do i=1,nf
+	  if( file_list(1,i) == key ) then
+	    name = file_list(2,i)
+	    return
+	  end if
+	end do
+
+	end
+
+!************************************************************
+
+
+        subroutine read_input_file_names( &
+     &			 input_file &
      &			,bw &
-     &			,nbox,nscal,nbound     &
-     &                  ,param_file,init_file,bound_files)
+     &			,nbound     &
+     &                  ,nf,file_list &
+     &			,bound_files)
 
 ! reads file input_file_names.txt and looks for input files
 
 	implicit none
 
 	character*80 input_file
-	logical bw
-	integer nbox,nscal,nbound
-	character*80 param_file
-	character*80 init_file
-	character*80 bound_files(nbound)
+	logical bw		!verbosity
+	integer nbound		!number of boundaries
+	integer nf		!dimension on entry, number of files on return
+	character*80 file_list(2,nf)		!file list on return
+	character*80 bound_files(nbound)	!boundary files on return
 
 	logical bex,bdebug
-	integer iline,i,in,ios,ibound
+	integer iline,i,in,ios,ibound,ndim
 	double precision d(1)
+	character*80 key
 	character*80 file
 	character*80 string
 
@@ -373,10 +427,11 @@
 
 	file = input_file
 
+	ndim = nf
+	nf = 0
 	bdebug = bw
 	iline = 0
-	param_file = ' '
-	init_file = ' '
+	file_list = ' '
 	bound_files = ' '
 
 	inquire(file=file,exist=bex)
@@ -394,16 +449,20 @@
 	  if( string(1:1) == '#' ) cycle	!comment
 	  i = index(string,':')
 	  if( i == 0 ) goto 97
-	  if( string(1:i-1) == 'param' ) then
-	    param_file = adjustl(string(i+1:))
-	  else if( string(1:i-1) == 'init' ) then
-	    init_file = adjustl(string(i+1:))
-	  else if( string(1:5) == 'bound' ) then
+
+	  if( string(1:5) == 'bound' ) then
 	    in = iscand(string(6:i-1),d,1)
 	    if( in /= 1 ) goto 96
 	    ibound = nint(d(1))
 	    if( ibound < 1 .or. ibound > nbound ) goto 95
 	    bound_files(ibound) = adjustl(string(i+1:))
+	  else
+	    nf = nf + 1
+	    if( nf > ndim ) goto 93
+	    key = string(1:i-1)
+	    file = adjustl(string(i+1:))
+	    file_list(1,nf) = key
+	    file_list(2,nf) = file
 	  end if
 	end do
 
@@ -412,26 +471,33 @@
 	if( .not. bdebug ) return
 
 	write(6,*) 'information from input file: ',trim(input_file)
-	write(6,*) '  param: ',trim(param_file)
-	write(6,*) '  init: ',trim(init_file)
-	write(6,*) '  bound: '
-	do i=1,nbound
-	  write(6,*) i,trim(bound_files(i))
-	end do
-
-	file = param_file
-	inquire(file=file,exist=bex)
-	if( .not. bex ) goto 99
-	file = init_file
-	inquire(file=file,exist=bex)
-	if( .not. bex ) goto 99
-	do i=1,nbound
-	  file = bound_files(i)
+	do i=1,nf
+	  key = file_list(1,i)
+	  file = file_list(2,i)
+	  if( file == ' ' ) goto 94
+	  write(6,*) '  ',trim(key),': ',trim(file)
 	  inquire(file=file,exist=bex)
 	  if( .not. bex ) goto 99
 	end do
-	
+	write(6,*) '  bound: '
+	do i=1,nbound
+	  file = bound_files(i)
+	  write(6,*) i,trim(file)
+	  if( file == ' ' ) goto 92
+	  inquire(file=file,exist=bex)
+	  if( .not. bex ) goto 99
+	end do
+
 	return
+   92	continue
+	write(6,*) 'for boundary ',i,' no file given'
+	stop 'error stop read_input_file_names: no file given'
+   93	continue
+	write(6,*) 'too many files read... please increase nfiledim:', ndim
+	stop 'error stop read_input_file_names: nf > ndim'
+   94	continue
+	write(6,*) 'for key ',trim(key),' no file given'
+	stop 'error stop read_input_file_names: no file given'
    95	continue
 	write(6,*) 'boundary number out of range: ',trim(file)
 	write(6,*) 'boundary number: ',ibound

@@ -27,6 +27,11 @@
 !
 ! box model gestas - reading routines
 !
+! revision log :
+!
+! 01.01.2024    ggu     written from scratch
+! 17.12.2026    ggu     adjourned
+!
 !------------------------------------------------------------
 
 !************************************************************
@@ -342,6 +347,30 @@
 	write(6,*) 'read:     ',idbox,ftype,nvers
 	write(6,*) 'expected: ',idbox_expect,ft,nvers_expect
 	stop 'error stop check_file_header: error in header'
+	end
+
+!************************************************************
+
+	subroutine check_file(what,file)
+
+	implicit none
+
+	character*(*) what
+	character*(*) file
+
+	logical bex
+
+	if( file == ' ' ) then
+	  write(6,*) 'for key ',trim(what),' no file given'
+	  stop 'error stop check_file: no file given'
+	end if
+
+	inquire(file=file,exist=bex)
+	if( .not. bex ) then
+	  write(6,*) 'for key ',trim(what),' file not existing: ',trim(file)
+	  stop 'error stop check_file_exists: no such file'
+	end if
+
 	end
 
 !************************************************************

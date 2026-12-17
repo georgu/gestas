@@ -1,0 +1,16 @@
+
+# example of input file names for Orbetello
+
+param: weutronew.nml
+#param: weutro.nml
+
+init: orbetello_init.txt
+init_sedim: orbetello_init_sedim.txt
+init_shell: orbetello_init_shell.txt
+init_ulva: orbetello_init_ulva.txt
+
+bound1: BC_Fibbia.txt
+bound2: BC_Nassa.txt
+bound3: BC_Ansedonia.txt
+bound4: BC_PumpFibbia.txt
+

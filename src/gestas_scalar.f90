@@ -43,6 +43,11 @@
 ! bweutro 		weutro model
 ! bbfm  		bfm model
 !
+! revision log :
+!
+! 01.01.2024    ggu     written from scratch
+! 17.12.2026    ggu     revised
+!
 !------------------------------------------------------------
 
 !============================================================
@@ -382,6 +387,32 @@
 
 	end
 	
+!************************************************************
+
+	subroutine scalar_out_header_admin(iubase,nscal,what,descrp)
+
+! admin header for scalar output
+
+	implicit none
+
+	integer iubase
+	integer nscal
+	character*(*) what
+	character*(*) descrp(nscal)
+
+	integer is,iu
+	character*4 svar
+	character*80 text
+
+        do is=1,nscal
+          iu = iubase + is
+          write(svar,'(i2)') is
+          text = trim(what) // ' state variable ' // svar // descrp(is)
+          call scalar_out_header(iu,text)
+        end do
+
+	end
+
 !************************************************************
 
 	subroutine scalar_out_header(iu,what)

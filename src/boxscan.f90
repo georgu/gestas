@@ -27,6 +27,10 @@
 !
 ! box model gestas - scans boxe files and rewrites them
 !
+! revision log :
+!
+! 01.01.2024    ggu     written from scratch
+!
 !-----------------------------------------------------------
 
 !***********************************************************

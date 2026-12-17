@@ -27,6 +27,10 @@
 !
 ! box model gestas - routine to check one and compare two box files
 !
+! revision log :
+!
+! 01.01.2024    ggu     written from scratch
+!
 !------------------------------------------------------------
 
 !************************************************************

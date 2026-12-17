@@ -27,6 +27,10 @@
 !
 ! box model gestas - utilities for reading and writing box files
 !
+! revision log :
+!
+! 01.01.2024    ggu     written from scratch
+!
 !------------------------------------------------------------
 
 !---------------------------------------------------------

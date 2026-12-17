@@ -27,6 +27,10 @@
 !
 ! box model gestas - program to analyse file boxes.txt
 !
+! revision log :
+!
+! 01.01.2024    ggu     written from scratch
+!
 !------------------------------------------------------------
 
 !************************************************************
