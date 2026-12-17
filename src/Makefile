@@ -46,20 +46,36 @@ WEUTRODIR = $(WEUTRO)
 WEUTRONAME = lib$(WEUTRO).a
 WEUTROLIB = -L$(WEUTRODIR) -l$(WEUTRO)
 
+#-----------------------------------------------------------
+# BFM: if BFM_HOME is set (here or in the environment) the real
+# BFM is linked, otherwise only fake routines (-bfm then stops)
+#
+# BFM_HOME	compiled BFM (pelagic, e.g. bfm54-4shyfemcm OGS_PELAGIC)
+# NETCDF_DIR	netcdf-fortran installation used to compile BFM
+# BFM_FC	compiler used for BFM (must be the same for gestas)
+#-----------------------------------------------------------
+
 BFM = bfm
 BFMDIR = $(BFM)
-BFMOBJ = bfm/bfm_fake.o
 
-BFMLIBDIR = /home/georg/work/bfm/bfm
-BFMOBJSDIR = $(BFMLIBDIR)/build/tmp/BFMLIB
-BFMLIB = -L$(BFMLIBDIR)/lib -lbfm
-#MODULES= -I$(BFMDIR)/include
-#include $(BFMOBJSDIR)/make_list.txt
+BFM_HOME ?=
+NETCDF_DIR ?= $(NETCDF_FORTRAN_HOME)
+BFM_FC ?= mpif90
 
-NETCDFLIB = -L/usr/lib/x86_64-linux-gnu  -lnetcdf -lnetcdff
+ifeq ($(BFM_HOME),)
+  BFMOBJ = bfm/bfm_fake.o
+  BFMLIB =
+else
+  BFMOBJ =
+  BFMLIB = -L$(BFMDIR) -lbfm0d -L$(BFM_HOME)/lib -lbfm \
+		-L$(NETCDF_DIR)/lib -lnetcdff -lnetcdf
+  F77 = $(BFM_FC)
+endif
+
+export F77 BFM_HOME
 
 LIB = $(AQUABCLIB)
-LIB = $(WEUTROLIB)
+LIB = $(WEUTROLIB) $(BFMLIB)
 
 OBJS1 = subdate.o subscn.o sublintp.o subclo.o
 OBJS1 = date.o convert.o lintp.o clo.o
@@ -71,13 +87,12 @@ OBJS2 = gestas.o gestas_util.o \
 		gestas_perpetual.o \
 		gestas_read.o \
 		gestas_out.o \
+		gestas_bfm.o \
 
 		#gestas_aquabc.o \
-		#gestas_bfm.o \
 
 OBJS = $(OBJS1) $(OBJS2) $(AQUABCOBJ) $(BFMOBJ)
 EXES = boxinf boxindex boxscan gestas fileinf simplediff
-EXES_BFM = bfm_util test_bfm boxcompare
 
 #-----------------------------------------------------------
 
@@ -113,12 +128,6 @@ boxscan: boxscan.o
 gestas: $(WHAT) $(OBJS)
 	$(F77) $(LFLAGS) $(OBJS) $(LIB) -o $@
 
-test_bfm: test_bfm.o
-	gfortran -o $@ $(MODULES) $(BFMOBJS) $(NETCDFLIB) $@.f90
-
-bfm_util: bfm_util.o
-	gfortran -o $@ $(MODULES) $(BFMOBJS) $(NETCDFLIB) $@.f90
-
 simplediff: simplediff.o
 	gfortran -o $@ $@.f90
 
@@ -135,7 +144,7 @@ depend:
 
 clean: cleanlinks
 	-rm -f a.out
-	-rm -f $(EXES) $(EXES_BFM)
+	-rm -f $(EXES)
 	-rm -f *.o
 	-rm -f *.mod
 	-rm -f ggg hhh
@@ -174,7 +183,6 @@ zip: cleanall
 
 # DO NOT DELETE THIS LINE -- make depend depends on it.
 
-./bfm_estas.mod: bfm_util.o
 ./boxes.mod: gestas.o
 ./boxes_aqua_bc.mod: gestas_aquabc.o
 ./boxes_bfm.mod: gestas_bfm.o
@@ -186,13 +194,11 @@ zip: cleanall
 ./mod_boxinf.mod: boxinf.o
 ./mod_boxutil.mod: boxutil.o
 ./mod_fileinf.mod: fileinf.o
-bfm_util.o: ./api_bfm.mod ./constants.mod ./init_var_bfm_local.mod \
-		./mem.mod ./mem_par.mod ./time.mod 
 boxinf.o: ./clo.mod ./mod_boxutil.mod
 fileinf.o: ./clo.mod
 gestas.o: ./mod_date.mod ./mod_lintp.mod
 gestas_aquabc.o: ./boxes.mod ./mod_lintp.mod
-gestas_bfm.o: ./boxes.mod
+gestas_bfm.o: ./boxes.mod ./mod_lintp.mod
 gestas_conz.o: ./boxes.mod
 gestas_out.o: ./boxes.mod
 gestas_perpetual.o: ./boxes.mod ./mod_date.mod
@@ -201,5 +207,4 @@ gestas_scalar.o: ./boxes.mod ./mod_date.mod
 gestas_steady.o: ./boxes.mod
 gestas_weutro.o: ./boxes.mod ./mod_date.mod ./mod_lintp.mod
 gestas_wrt.o: ./boxes.mod
-test_bfm.o: ./standalone.mod
 

@@ -1,0 +1,16 @@
+# input file for the bfm module: gestas -bfm bfm_input.txt sim-name
+#
+# param:   namelists of the bfm0d module (see bfm_param.nml)
+# init:    initial conditions of the 54 pelagic variables
+# boundN:  boundary conditions for open boundary N (one line for every
+#          open boundary, boundaries can share the same file)
+#
+# the BFM namelists (BFM_General.nml, Pelagic_Ecology.nml, ...) must be
+# in the directory where gestas is run - the ones here are the ones of
+# the SHYFEM-BFM Venice setup,
+# compatible with the BFM library compiled with configuration OGS_PELAGIC
+#
+param: bfm_param.nml
+init: bfm_init.txt
+bound1: bfm_bound.txt
+bound2: bfm_bound.txt

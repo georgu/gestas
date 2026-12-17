@@ -1,5 +1,13 @@
 #!/bin/sh
 #
+#------------------------------------------------------------------------
+#
+#    Copyright (C) 2024-2026  Georg Umgiesser
+#
+#    This file is part of GESTAS.
+#
+#------------------------------------------------------------------------
+#
 # compares the source files with their originals
 #
 #-------------------------------------------------------
@@ -11,6 +19,10 @@ utildir="$shybase/src/utils/shyutilmpi"
 . $shybase/bin/colors.sh
 
 files=$( ls *.f90 *.h )
+
+echo "comparing files in weutro dir with the following directories:"
+echo "   $compdir"
+echo "   $utildir"
 
 for file in $files
 do

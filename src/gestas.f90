@@ -43,6 +43,7 @@
 ! 01.01.2024    ggu     written from scratch
 ! 13.10.2026    ggu     some new functionalities
 ! 27.10.2026    ggu     code cleaned
+! 15.12.2026    clc     bottom stress read, bfm module with input files
 !
 !------------------------------------------------------------
 
@@ -104,6 +105,7 @@
 	double precision, save, allocatable :: temp(:)
 	double precision, save, allocatable :: salt(:)
 	double precision, save, allocatable :: cspeed(:)
+	double precision, save, allocatable :: bstress(:)	!bottom stress [Pa]
 
 	double precision, save, allocatable :: meteo(:,:)
 
@@ -128,6 +130,7 @@
 	logical, save :: bbfm = .false.
 
 	character*80, save :: weutro_input
+	character*80, save :: bfm_input
 	integer, save :: wrt_freq
 
 	logical, save :: bpe = .false.	  !use rain/evap for mass error
@@ -389,6 +392,8 @@
 	allocate(vold(nbox),vnew(nbox))
 	allocate(temp(nbox),salt(nbox))
 	allocate(cspeed(nbox))
+	allocate(bstress(nbox))
+	bstress = 0.
 
 	allocate(flux(3,nsect))
 	allocate(meteo(8,nbox))
@@ -524,7 +529,7 @@
 
         call clo_add_option('weutro input-files',' ','run weutro module')
         call clo_add_option('aquabc',.false.,'run aquabc module')
-        call clo_add_option('bfm',.false.,'run bfm module')
+        call clo_add_option('bfm input-files',' ','run bfm module')
         call clo_add_option('wrt freq',-1,'run wrt module ' &
      &				// 'with reset frequency freq [days]')
         call clo_add_option('conz',.false.,'run conz module')
@@ -573,7 +578,8 @@
         call clo_get_option('weutro',weutro_input)
 	if( weutro_input /= ' ' ) bweutro = .true.
         call clo_get_option('aquabc',baquabc)
-        call clo_get_option('bfm',bbfm)
+        call clo_get_option('bfm',bfm_input)
+	if( bfm_input /= ' ' ) bbfm = .true.
         call clo_get_option('wrt',wrt_freq)
 	if( wrt_freq >= 0 ) bwrt = .true.
         call clo_get_option('conz',bconz)

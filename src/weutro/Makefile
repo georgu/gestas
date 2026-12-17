@@ -31,6 +31,9 @@ OBJ  = \
         writevars.o \
         weutro.o \
         weutro_param.o \
+        weutro_sedim.o \
+        weutro_shell.o \
+        weutro_ulva.o \
 
 #------------------------------------------------------
 

@@ -32,6 +32,11 @@
 ! concentration inputs are from every boundary separately
 ! concentration nbound+1 uses input from all boundaries
 !
+! revision log :
+!
+! 01.01.2024    ggu     written from scratch
+! 14.12.2026    ggu     adapted
+!
 !------------------------------------------------------------
 
 !============================================================

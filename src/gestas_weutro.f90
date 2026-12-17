@@ -52,9 +52,19 @@
 
         implicit none
 
-        integer, parameter :: nscal = 9        !total number of scalars
+	logical, save :: bsedim = .false.
+	logical, save :: bshell = .false.
+	logical, save :: bulva  = .false.
 
-        integer, save :: iadv(nscal) = 1       !advection of scalars (pelagic)
+        integer, parameter :: neutro = 9        !total number of scalars
+        integer, parameter :: nsedim = 2        !total number of scalars
+        integer, parameter :: nshell = 3        !total number of scalars
+        integer, parameter :: nulva  = 2        !total number of scalars
+
+        integer, parameter :: nscal = neutro   	!total number of scalars
+
+        integer, save :: iadv(nscal) = 1	!advection of scalars (pelagic)
+
         logical, save :: bdebug = .false.
 	real, save :: bfact = 1.0		!factor for boundary values
 
@@ -63,10 +73,23 @@
 !       -----------------------------------------------------
 
 	character*10, save :: what = 'weutro'
-        character*13, save :: descrp(nscal) = (/                        &
+
+        character*13, save :: descrp_eutro(neutro) = (/                 &
      &           '   nh3 [mg/L]','   no3 [mg/L]','  opo4 [mg/L]'        &
      &          ,' phyto [mg/L]','  cbod [mg/L]','    do [mg/L]'        &
      &          ,'    on [mg/L]','    op [mg/L]','   zoo [mg/L]'        &
+     &                                          /)
+
+        character*13, save :: descrp_sedim(nsedim) = (/                 &
+     &           ' opsed [mg/L]',' onsed [mg/L]'                        &
+     &                                          /)
+
+        character*17, save :: descrp_shell(nshell) = (/                 &
+     &     ' shellfarm [mg/L]',' shellsize [mg/L]',' shelldiag [mg/L]'  &
+     &                                          /)
+
+        character*18, save :: descrp_ulva(nulva) = (/                   &
+     &           '   ulva_bio [mg/L]',' ulva_quota [mg/L]'              &
      &                                          /)
 
 !       -----------------------------------------------------
@@ -79,11 +102,15 @@
 
         double precision, save, allocatable :: scal(:,:)
         double precision, save, allocatable :: scal_bound(:,:)
+        double precision, save, allocatable :: scal_sedim(:,:)
+        double precision, save, allocatable :: scal_shell(:,:)
+        double precision, save, allocatable :: scal_ulva(:,:)
         integer, save, allocatable :: surf_box(:)	!not yet used
         integer, save, allocatable :: ids(:)
 
-	character*80, save :: param_file = ' '
-	character*80, save :: init_file = ' '
+	integer, parameter :: nfiledim = 10
+	integer, save :: nfile = 0
+	character*80, save :: file_list(2,nfiledim)
 	character*80, save, allocatable :: bound_files(:)
 
 !============================================================
@@ -100,8 +127,9 @@
 	implicit none
 
 	logical bw
-	integer iu,is
+	integer iu,is,nf
 	character*80 text
+	character*80 param_file
 	character*4 svar
 
 	bw = .not. bquiet
@@ -113,6 +141,9 @@
 
         allocate(scal(nbox,nscal))
         allocate(scal_bound(-nosect:0,nscal))
+        allocate(scal_sedim(nbox,nsedim))
+        allocate(scal_shell(nbox,nshell))
+        allocate(scal_ulva(nbox,nulva))
         allocate(surf_box(nbox))
 
         allocate(ids(nosect))
@@ -120,19 +151,26 @@
 
         scal = 0.
         scal_bound = 0.
+	scal_sedim = 0.
+	scal_shell = 0.
+	scal_ulva = 0.
 	surf_box = 1
 	ids = 0
+	nfile = nfiledim
 	bound_files(:) = ' '
 
 !       -----------------------------------------------------
 !	get file names and initialize weutro
 !       -----------------------------------------------------
 
-        call read_input_file_names(weutro_input &
-     &			,bw                         &
-     &			,nbox,nscal,nbound                         &
-     &                  ,param_file,init_file,bound_files)
+        call read_input_file_names(   &
+     &			 weutro_input &
+     &			,bw           &
+     &			,nbound       &
+     &                  ,nfile,file_list &
+     &                  ,bound_files)
 
+	call get_input_file_name(nfile,file_list,'param',param_file)
 	call handle_weutro_param_init(param_file,bw)
         call weutro_initial_conditions
         call weutro_boundary_conditions
@@ -143,15 +181,49 @@
 !	prepare for output
 !       -----------------------------------------------------
 
+!       -----------------------------------------------------
+!	total mass
+!       -----------------------------------------------------
+
 	text = 'total mass for ' // trim(what)
 	call scalar_mass_header(iumass,nscal,text)
 
-	do is=1,nscal
-	  iu = iubase + is
-	  write(svar,'(i2)') is
-	  text = trim(what) // ' state variable ' // svar // descrp(is)
-	  call scalar_out_header(iu,text)
-	end do
+	if( bsedim ) then
+	  text = 'total mass for ' // trim(what) // '(sediments)'
+	  call scalar_mass_header(iumass+2,nscal,text)
+	end if
+
+	if( bshell ) then
+	  text = 'total mass for ' // trim(what) // '(shell fish)'
+	  call scalar_mass_header(iumass+3,nscal,text)
+	end if
+
+	if( bulva ) then
+	  text = 'total mass for ' // trim(what) // '(ulva)'
+	  call scalar_mass_header(iumass+4,nscal,text)
+	end if
+
+!       -----------------------------------------------------
+!	state variables
+!       -----------------------------------------------------
+
+	text = trim(what)
+	call scalar_out_header_admin(iubase,nscal,text,descrp_eutro)
+
+	if( bsedim ) then
+	  text = trim(what) // ' (sediments)'
+	  call scalar_out_header_admin(iubase+20,nsedim,text,descrp_sedim)
+	end if
+
+	if( bsedim ) then
+	  text = trim(what) // ' (shellfish)'
+	  call scalar_out_header_admin(iubase+30,nshell,text,descrp_shell)
+	end if
+
+	if( bulva ) then
+	  text = trim(what) // ' (ulva)'
+	  call scalar_out_header_admin(iubase+40,nulva,text,descrp_ulva)
+	end if
 
 !       -----------------------------------------------------
 !	end of routine
@@ -176,6 +248,21 @@
         call scalar_mass(iumass,nscal,scal)
         call scalar_out(iubase,nscal,scal)
 
+	if( bsedim ) then
+          call scalar_mass(iumass+2,nsedim,scal_sedim)
+          call scalar_out(iubase+20,nsedim,scal_sedim)
+	end if
+
+	if( bshell ) then
+          call scalar_mass(iumass+3,nshell,scal_shell)
+          call scalar_out(iubase+30,nshell,scal_shell)
+	end if
+
+	if( bulva ) then
+          call scalar_mass(iumass+4,nulva,scal_ulva)
+          call scalar_out(iubase+40,nulva,scal_ulva)
+	end if
+
 	end
 	
 !************************************************************
@@ -193,11 +280,31 @@
 
 	if( bquiet ) return
 
-        call make_max_file('fort.301-fort.',300,nscal,text)
-
+	call make_range_of_files('fort',iubase,nscal,text)
 	write(6,*) 'weutro module has been run'
 	write(6,*) '  results for weutro module are in '//trim(text)
         write(6,*) '  total mass for weutro module is in ',iumass
+
+	if( bsedim ) then
+	  call make_range_of_files('fort',iubase+20,nsedim,text)
+	  write(6,*) 'the sediment module of weutro has been run'
+	  write(6,*) '  results for sediment module are in '//trim(text)
+          write(6,*) '  total mass for sediment module is in ',iumass+2
+	end if
+
+	if( bshell ) then
+	  call make_range_of_files('fort',iubase+30,nshell,text)
+	  write(6,*) 'the shellfish module of weutro has been run'
+	  write(6,*) '  results for shellfish module are in '//trim(text)
+          write(6,*) '  total mass for shellfish module is in ',iumass+3
+	end if
+
+	if( bulva ) then
+	  call make_range_of_files('fort',iubase+40,nulva,text)
+	  write(6,*) 'the ulva module of weutro has been run'
+	  write(6,*) '  results for ulva module are in '//trim(text)
+          write(6,*) '  total mass for ulva module is in ',iumass+4
+	end if
 
 	end
 	
@@ -214,6 +321,9 @@
 
         implicit none
 
+	character*80 init_file
+	character*80 what_init
+
 !	real, save :: bcs(nscal) = 
 !     &		(/0.02,0.05,0.03,0.06,1.0,7.8,0.03,0.005,0.012/)
 !
@@ -223,7 +333,34 @@
 	end if
 
         scal = 0.
+	what_init = 'init'
+	call get_input_file_name(nfile,file_list,what_init,init_file)
+	call check_file(what_init,init_file)
 	call read_init_box(init_file,nbox,nscal,scal)
+
+	if( bsedim ) then
+	  what_init = 'init_sedim'
+	  scal_sedim = 0.
+	  call get_input_file_name(nfile,file_list,what_init,init_file)
+	  call check_file(what_init,init_file)
+	  call read_init_box(init_file,nbox,nsedim,scal_sedim)
+	end if
+
+	if( bshell ) then
+	  what_init = 'init_shell'
+	  scal_shell = 0.
+	  call get_input_file_name(nfile,file_list,what_init,init_file)
+	  call check_file(what_init,init_file)
+	  call read_init_box(init_file,nbox,nshell,scal_shell)
+	end if
+
+	if( bulva ) then
+	  what_init = 'init_ulva'
+	  scal_ulva = 0.
+	  call get_input_file_name(nfile,file_list,what_init,init_file)
+	  call check_file(what_init,init_file)
+	  call read_init_box(init_file,nbox,nulva,scal_ulva)
+	end if
 
         end
 
@@ -304,6 +441,9 @@
 	real td,dtd
 	real vol,dep,vel,uws,stp,sal,qss
 	real c(nstate)
+	real cs(nsedim)
+	real csh(nshell)
+	real cul(nulva)
 	real, save :: loads(nstate) = 0
 
 	td = dtime / spd	!td is time in days
@@ -324,6 +464,24 @@
 	  qss = meteo(1,ib)		!solar radiation of box
 
 	  call eutro0d(id,td,dtd,vol,dep,vel,uws,stp,sal,qss,c,loads)
+
+	  if( bsedim ) then
+	    cs(:) = scal_sedim(ib,:)
+	    call wsedim(id,td,dtd,vol,dep,vel,stp,c,cs)
+	    scal_sedim(ib,:) = cs(:)
+	  end if
+
+	  if( bshell ) then
+	    csh(:) = scal_shell(ib,:)
+	    call wshell(id,td,dtd,vol,dep,vel,stp,c,csh)
+	    scal_shell(ib,:) = csh(:)
+	  end if
+
+	  if( bulva ) then
+	    cul(:) = scal_ulva(ib,:)
+	    call wulva(id,td,dtd,vol,dep,vel,stp,qss,c,cul)
+	    scal_ulva(ib,:) = cul(:)
+	  end if
 
 	  scal(ib,:) = c(:)
 	end do

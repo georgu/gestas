@@ -32,6 +32,10 @@
 ! boundary conditions are set to 100
 ! initial conditions are set to 0 and 200
 !
+! revision log :
+!
+! 01.01.2024    ggu     written from scratch
+!
 !------------------------------------------------------------
 
 !============================================================
