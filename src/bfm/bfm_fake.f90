@@ -32,10 +32,10 @@
 ! 01.01.2024    ggu     written from scratch
 ! 15.12.2026    clc     fake routines for bfm0d
 
-	subroutine bfm0d_init(param_file,nscal,nben,hbent,bw)
+	subroutine bfm0d_init(param_file,nscal,nbent,hbent,bw)
 	implicit none
 	character*(*) param_file
-	integer nscal,nben
+	integer nscal,nbent
 	double precision hbent
 	logical bw
 	write(6,*) 'bfm files have not been linked... cannot run'
@@ -43,10 +43,10 @@
 	stop 'error stop bfm0d_init: no bfm linked'
 	end
 
-	subroutine bfm0d_benthic_init(nben,cb)
+	subroutine bfm0d_benthic_init(nbent,cb)
 	implicit none
-	integer nben
-	double precision cb(nben)
+	integer nbent
+	double precision cb(nbent)
 	end
 
 	subroutine bfm0d(id,dt,vol,area,depth,temp,salt,srad,wind,ice,tau &

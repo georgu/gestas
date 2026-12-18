@@ -80,6 +80,7 @@
 !
 ! 01.01.2024    ggu     written from scratch (skeleton)
 ! 15.12.2026    clc     bfm coupled like weutro, simple benthos of bfmcpl
+! 18.12.2026    ggu     handling of input files has changed
 
 !============================================================
         module boxes_bfm
@@ -139,8 +140,9 @@
         double precision, save, allocatable :: wsink(:,:)	!sinking [m/d]
         integer, save, allocatable :: ids(:)
 
-	character*80, save :: param_file = ' '
-	character*80, save :: init_file = ' '
+        integer, parameter :: nfiledim = 10
+        integer, save :: nfile = 0
+        character*80, save :: file_list(2,nfiledim)
 	character*80, save, allocatable :: bound_files(:)
 
 !============================================================
@@ -159,6 +161,7 @@
 	logical bw
 	integer iu,is
 	character*80 text
+	character*80 param_file
 	character*4 svar
 
 	bw = .not. bquiet
@@ -181,17 +184,21 @@
         bent = 0.
         wsink = 0.
 	ids = 0
+	nfile = nfiledim
 	bound_files(:) = ' '
 
 !       -----------------------------------------------------
 !	get file names and initialize bfm
 !       -----------------------------------------------------
 
-        call read_input_file_names(bfm_input &
-     &			,bw                         &
-     &			,nbox,nscal,nbound                         &
-     &                  ,param_file,init_file,bound_files)
+        call read_input_file_names(   &
+     &                   bfm_input &
+     &                  ,bw           &
+     &                  ,nbound       &
+     &                  ,nfile,file_list &
+     &                  ,bound_files)
 
+	call get_input_file_name(nfile,file_list,'param',param_file)
 	call bfm0d_init(param_file,nscal,nbent,hbent,bw)
         call bfm_initial_conditions
         call bfm_boundary_conditions
@@ -286,6 +293,8 @@
         implicit none
 
 	integer ib
+        character*80 init_file
+        character*80 what_init
 
 	if( nbound /= nosect ) then
 	  write(6,*) 'applying OBCs: ',nbound,nosect
@@ -293,7 +302,10 @@
 	end if
 
         scal = 0.
-	call read_init_box(init_file,nbox,nscal,scal)
+        what_init = 'init'
+        call get_input_file_name(nfile,file_list,what_init,init_file)
+        call check_file(what_init,init_file)
+        call read_init_box(init_file,nbox,nscal,scal)
 
 	do ib=1,nbox
 	  call bfm0d_benthic_init(nbent,bent(ib,:))

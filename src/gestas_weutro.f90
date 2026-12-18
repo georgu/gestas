@@ -39,12 +39,35 @@
 !	8	fort.308	    op [mg/L]		organic phosphorus
 !	9	fort.309	   zoo [mg/L]		zooplankton
 !
-!------------------------------------------------------------
-
+! other modules available:
+!
+! if( bsedim == .true. )
+!
+!	1	fort.321	   opsed [mg/L]	organic phosphorus in sediments
+!	2	fort.322	   onsed [mg/L]	organic nitrogen in sediments
+!
+! if( bshell == .true. )
+!
+!	1	fort.331       shellfarm [mg/L]	dens. of benthic filter feeding
+!	2	fort.332       shellsize [mg/L]	size of each individual
+!	3	fort.333       shelldiag [mg/L]	diagnostic variable
+!
+! if( bulva == .true. )
+!
+!	1	fort.341        ulva_bio [mg/L]	ulva biomass
+!	2	fort.342      ulva_quota [mg/L]	ulva quota
+!
+! in order to run additional modules please set these variables to true:
+!
+! bsedim = .true.	runs sediment module
+! bshell = .true.	runs shellfish module
+! bulva  = .true.	runs ulva module
+!
 ! revision log :
 !
 ! 10.10.2026    ggu     written from scratch
 ! 27.10.2026    ggu     use bw to decide what to write
+! 18.12.2026    ggu     included modules for sedim, shell, ulva
 
 !============================================================
         module boxes_weutro
@@ -236,6 +259,9 @@
 	subroutine weutro_run
 
 ! runs weutro
+!
+! only the pelagic state variables have to be advected
+! the other modules only need to be called in weutro_react
 
 	use boxes
 	use boxes_weutro
@@ -516,6 +542,8 @@
 !************************************************************
 
 	function ipint(k)
+
+! this is needed in writevars.f90
 
 	use boxes
 

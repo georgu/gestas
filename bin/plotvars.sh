@@ -20,6 +20,50 @@ if [ $# -eq 0 ]; then
   exit 0
 fi
 
+#------------------------------------------------------
+
+MakeBoundNames()	#this extracts names of boundaries from flux files
+{
+  local files=$( ls fort.7* )
+
+  local debug="NO"
+
+  varbase=""
+  vars=""
+  varnames=()
+  varnames+=( none )
+  units=()
+  units+=( none )
+
+  for file in $files
+  do
+    first=$( head -1 $file )
+    from=$( echo $first | sed -E 's/.*from box\s*//' | sed -e 's/ to box.*//' )
+    filenumber=$( echo $file | sed -e 's/fort\.//' )
+    if [ $from -lt 0 ]; then
+      bound=$( echo $from | sed -e 's/-//' )
+      echo "boundary found: $bound"
+      #echo "$file   $filenumber"
+      vars="$vars $filenumber "
+      varnames+=( boundary_$bound )
+      units+=( [m**3/s] )
+    else
+      varbase=$filenumber
+    fi
+  done
+
+  if [ $debug = "YES" ]; then
+    echo "varbase: $varbase"
+    echo "vars: $vars"
+    varnames_all=${varnames[@]}
+    echo "varnames: $varnames_all"
+    units_all=${units[@]}
+    echo "units: $units_all"
+  fi
+}
+
+#------------------------------------------------------
+
 if [ $what = "weutro" ]; then
   varbase=300
   vars=$( seq 301 309 )
@@ -56,10 +100,7 @@ elif [ $what = "steady" ]; then
   varnames=( none conz conz conz )
   units=( none [0-200] [0-200] [0-2] )
 elif [ $what = "fluxes" ]; then
-  varbase=715
-  vars=$( seq 716 719 )
-  varnames=( none Fibbia Nassa Ansedonia Fibbia_pompa )
-  units=( none [m**3/s] [m**3/s] [m**3/s] [m**3/s] )
+  MakeBoundNames
 else
   echo "cannot plot $what"
   exit 1

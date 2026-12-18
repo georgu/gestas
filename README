@@ -118,6 +118,16 @@
 	me through partial funding to finish GESTAS and test it with
 	data coming from their applications.
 
+	The implementation of BFM in GESTAS is due to Celia Laurent.
+
+#------------------------------------------------------------------------
+
+Availability of code
+====================
+
+This code can be found in "https://github.com/georgu/gestas"
+and can be installed with "git clone https://github.com/georgu/gestas.git"
+
 #------------------------------------------------------------------------
 
 Directory structure
@@ -125,10 +135,10 @@ Directory structure
 
 arc		archive of some files
 bin 		binary files and helper routines (both model and tools)
-src 		shyfem model files
-    aquabc 	contributed model components (ecological models, etc..)
-    bfm 	external tools developed by third party (gotm, etc..)
-    weutro	obsolete source files
+src 		gestas source files
+    aquabc 	files for running AQUABC ecological model
+    bfm 	files for running BFM ecological model
+    weutro	files for running weutro ecological model
 test	 	test cases for unit test and validation
 var		various tools and information
 
