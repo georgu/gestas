@@ -15,8 +15,9 @@ DIR = gestas
 
 MAKEFLAGS += --no-print-directory
 
-FEMBIN = $(HOME)/shyfem/bin
 BINDIR = ../bin
+FEMBIN = $(HOME)/shyfem/bin
+FEMBIN = $(BINDIR)
 MAKEDEPEND = $(FEMBIN)/mkdp.pl
 MODDIR = .
 
@@ -138,7 +139,7 @@ compare:
 	cd weutro; make compare
 
 depend:
-	@$(MAKEDEPEND) -moddir=$(MODDIR) *.f
+	@$(MAKEDEPEND) -moddir=$(MODDIR) *.f90
 
 #-----------------------------------------------------------
 
@@ -191,12 +192,16 @@ zip: cleanall
 ./boxes_steady.mod: gestas_steady.o
 ./boxes_weutro.mod: gestas_weutro.o
 ./boxes_wrt.mod: gestas_wrt.o
+./clo.mod: clo.o
 ./mod_boxinf.mod: boxinf.o
 ./mod_boxutil.mod: boxutil.o
+./mod_date.mod: date.o
 ./mod_fileinf.mod: fileinf.o
+./mod_lintp.mod: lintp.o
+./scan_string.mod: convert.o
 boxinf.o: ./clo.mod ./mod_boxutil.mod
 fileinf.o: ./clo.mod
-gestas.o: ./mod_date.mod ./mod_lintp.mod
+gestas.o: ./clo.mod ./mod_date.mod ./mod_lintp.mod
 gestas_aquabc.o: ./boxes.mod ./mod_lintp.mod
 gestas_bfm.o: ./boxes.mod ./mod_lintp.mod
 gestas_conz.o: ./boxes.mod
@@ -207,4 +212,5 @@ gestas_scalar.o: ./boxes.mod ./mod_date.mod
 gestas_steady.o: ./boxes.mod
 gestas_weutro.o: ./boxes.mod ./mod_date.mod ./mod_lintp.mod
 gestas_wrt.o: ./boxes.mod
+lintp.o: ./mod_date.mod
 

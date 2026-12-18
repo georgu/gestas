@@ -23,9 +23,11 @@ help:
 
 clean:
 	cd src; make clean
+	cd test; make clean
 	-rm -f *.tmp
 	-rm -f *.bak
 
 cleanall:
 	cd src; make cleanall
+	cd test; make cleanall
 
