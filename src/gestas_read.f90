@@ -31,6 +31,7 @@
 !
 ! 01.01.2024    ggu     written from scratch
 ! 17.12.2026    ggu     adjourned
+! 19.12.2026    ggu     new routine get_first_time_record()
 !
 !------------------------------------------------------------
 
@@ -105,6 +106,55 @@
 	  read(iu,*)
 	end do
 
+	end
+
+!************************************************************
+
+	subroutine get_first_time_record(ierr,dtime_first)
+
+	use boxes
+
+	implicit none
+
+	integer ierr
+	double precision dtime_first
+
+	integer, save :: iu = 0
+	character*80 :: file
+	character*80 :: string
+
+	integer, save :: nvers = 0
+
+!	--------------------------------------------------
+!	first time called
+!	--------------------------------------------------
+
+	if( iu == 0 ) then
+	  iu = 2
+	  file='boxes_2d.txt'
+	  file = trim(simname) // '.boxes.2d.txt'
+	  call check_file_exists(file)
+	  open(iu,file=file,status='old',form='formatted')
+	  call check_file_header(iu,2,nvers,ierr)
+	  if( ierr < 0 ) return
+	  call check_version('read_2d_record',nvers)
+	end if
+
+!	--------------------------------------------------
+!	read time record
+!	--------------------------------------------------
+
+	read(iu,'(a)',end=1)
+	read(iu,*) dtime_first!,stime
+
+	close(iu)
+
+	ierr = 0
+
+	return
+    1	continue
+	ierr = -1
+	return
 	end
 
 !************************************************************

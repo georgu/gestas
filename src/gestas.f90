@@ -44,6 +44,8 @@
 ! 13.10.2026    ggu     some new functionalities
 ! 27.10.2026    ggu     code cleaned
 ! 15.12.2026    clc     bottom stress read, bfm module with input files
+! 19.12.2026    ggu&clc dtime was always set to 0, now ok in initialize_time()
+! 21.12.2026    ggu&clc introduced breset to deal with BC with perpetual year
 !
 !------------------------------------------------------------
 
@@ -83,7 +85,8 @@
 	integer, save :: date0,time0
 	double precision, save :: atime0
 
-	double precision, save :: dtime
+	double precision, save :: dtime0		!relative start time
+	double precision, save :: dtime = -654321	!be sure this changes
 	double precision, save :: dlast
 	character*20, save :: stime
 	character*20, save :: stime_start, stime_end
@@ -137,6 +140,8 @@
         logical, save :: blimit = .false. !limit concentration
         logical, save :: badvect = .true. !advect concentration
 
+        logical, save :: breset = .false. !must reset boundary conditions
+
 !============================================================
 	end module boxes
 !============================================================
@@ -168,6 +173,7 @@
 
 	dtorig = dt
 	if( .not. bquiet ) then
+	  write(6,*) 'starting run at time   ',dtime
 	  write(6,*) 'running with time step ',dt
 
 	  write(6,*) '==========================='
@@ -195,12 +201,13 @@
 	  call scalar_run
 	  if( imax > 0 .and. irec > imax ) exit
 	  if( ierr /= 0 ) exit			!finished perpetual
+	  breset = .false.
 	end do
 
 	call handle_perpetual(dlast,ierr)
 	if( ierr /= 0 ) exit
 
-	end do
+	end do	!iyear
 
 	if( .not. bquiet ) then
 	  write(6,*) '==========================='
@@ -457,7 +464,13 @@
 	implicit none
 
 	integer year0
+	integer ierr
+	double precision dtime_first
 	character*20 aline
+
+!	-----------------------------------------------
+!	set absolute time reference
+!	-----------------------------------------------
 
 	year0 = date0
 	call date_from_year(year0,date0)
@@ -471,6 +484,21 @@
 	end if
 
 	call lintp_set_reference(atime0)
+
+!	-----------------------------------------------
+!	get relative start time
+!	-----------------------------------------------
+
+	call get_first_time_record(ierr,dtime_first)
+	if( ierr /= 0 ) then
+	  stop 'error stop initialize_time: cannot read first time record'
+	end if
+	dtime0 = dtime_first - dt	!relative start time
+	dtime = dtime0
+
+!	-----------------------------------------------
+!	end of routine
+!	-----------------------------------------------
 
 	end
 

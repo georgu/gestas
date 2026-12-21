@@ -68,6 +68,7 @@
 ! 10.10.2026    ggu     written from scratch
 ! 27.10.2026    ggu     use bw to decide what to write
 ! 18.12.2026    ggu     included modules for sedim, shell, ulva
+! 21.12.2026    ggu     reset boundary conditions if needed
 
 !============================================================
         module boxes_weutro
@@ -425,6 +426,17 @@
 	  end do
 	  icall = 1
         end if
+
+!------------------------------------------------------------
+! in case reset boundary conditions
+!------------------------------------------------------------
+
+	if( breset ) then
+          do i=1,nbound
+            id = ids(i)
+	    call lintp_reset(id)
+	  end do
+	end if
 
 !------------------------------------------------------------
 ! interpolate

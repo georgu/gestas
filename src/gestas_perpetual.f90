@@ -33,6 +33,7 @@
 !
 ! 13.10.2026    ggu     perpetual year implemented
 ! 27.10.2026    ggu     honor bsilent and bquiet
+! 21.12.2026    ggu     set breset for perpetual year
 
 ! notes :
 !
@@ -81,6 +82,8 @@
 	  write(6,*) 'looking for time ',dstart,newyear
 	  write(6,*) 'simulating perpetual year ',newyear,dstart
 	end if
+
+	breset = .true.
 
 	iu = 2
 	itype = 2

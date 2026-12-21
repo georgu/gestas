@@ -81,6 +81,7 @@
 ! 01.01.2024    ggu     written from scratch (skeleton)
 ! 15.12.2026    clc     bfm coupled like weutro, simple benthos of bfmcpl
 ! 18.12.2026    ggu     handling of input files has changed
+! 21.12.2026    ggu&clc in case of perpetual year reset BC
 
 !============================================================
         module boxes_bfm
@@ -355,6 +356,17 @@
 	    ids(i) = id
 	  end do
 	  icall = 1
+        end if
+
+!------------------------------------------------------------
+! in case reset boundary conditions
+!------------------------------------------------------------
+
+        if( breset ) then
+          do i=1,nbound
+            id = ids(i)
+            call lintp_reset(id)
+          end do
         end if
 
 !------------------------------------------------------------

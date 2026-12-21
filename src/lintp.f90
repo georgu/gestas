@@ -30,6 +30,8 @@
 ! 23.03.2021    ggu     written from scratch
 ! 01.10.2026    ggu     slightly reformatted
 ! 27.10.2026    ggu     bug fix in lintp_interpolate_d() -> ierr was not set
+! 19.12.2026    ggu&clc bug fix in lintp_interpolate_d() -> set ierr for bone
+! 21.12.2026    ggu	new routine lintp_reset()
 !
 !**************************************************************
 
@@ -42,6 +44,10 @@
 ! call lintp_init(file,iu,nvar,id)
 ! call lintp_init(file,nvar,id)
 ! call lintp_init(file,id)
+!
+! reset interpolation (read again from start)
+!
+! call lintp_reset(id)
 !
 ! read and interpolate (scalar or value) (id,aline,dtime are input, rest output)
 !
@@ -129,7 +135,8 @@
      &                          ,lintp_set_reference_dg
         END INTERFACE
 
-	public lintp_init,lintp_interpolate,lintp_set_reference,lintp_info
+	public lintp_init,lintp_interpolate,lintp_set_reference &
+     &		,lintp_reset,lintp_info
 
 !==============================================================
         contains
@@ -144,6 +151,7 @@
 	integer nvar
 	integer id
 
+	logical, save :: bdebug = .false.
 	integer n
 	integer ierr,ios
 	double precision atime
@@ -168,23 +176,17 @@
 	open(iu,file=file,status='old',form='formatted')
 
 !---------------------------------------------------------------
-! skip first lines and parse first data string
+! skip first lines and get first data string
 !---------------------------------------------------------------
 
-	do			!look for first data line skipping comments
-	  read(iu,'(a)',iostat=ios) string
-	  if( ios /= 0 ) goto 99
-	  string = adjustl(string)
-	  if( string == ' ' ) cycle			!empty line
-	  if( string(1:1) == '#' ) cycle		!comment
-	  exit
-	end do
+	call lintp_skip_comments(iu,string,ierr)
+	if( ierr /= 0 ) goto 99
 
 !---------------------------------------------------------------
 ! set parameters and values
 !---------------------------------------------------------------
 
-	call  set_values(string,id,nvar)
+	call set_values(string,id,nvar)
 
 	pinfo(id)%file = file
 	pinfo(id)%iunit = iu
@@ -198,31 +200,19 @@
 	pinfo(id)%values1 = 0.
 	pinfo(id)%values2 = 0.
 
-	if( bdebug ) call lintp_info(id,'after set_values')
+	!if( bdebug ) call lintp_info(id,'after set_values')
 
 !---------------------------------------------------------------
 ! read values (populate values)
 !---------------------------------------------------------------
 
-	call parse_values(string,id,atime,nvar,pinfo(id)%values1,ierr)
-	if( ierr /= 0 ) goto 98
-	pinfo(id)%atime1 = atime
-
-	read(iu,'(a)',iostat=ios) string
-	if( ios > 0 ) goto 99
-	if( ios < 0 ) then
-	  pinfo(id)%bone_record = .true.
-	else
-	  call parse_values(string,id,atime,nvar,pinfo(id)%values2,ierr)
-	  if( ierr /= 0 ) goto 98
-	  pinfo(id)%atime2 = atime
-	end if
+	call lintp_populate_values(id,string)
 
 !---------------------------------------------------------------
 ! end of routine
 !---------------------------------------------------------------
 
-	if( bdebug ) call lintp_info(id,'end of init')
+	!if( bdebug ) call lintp_info(id,'end of init')
 
 	return
    98	continue
@@ -267,6 +257,115 @@
 	iu = 20
 	call lintp_init_iu_nvar(file,iu,nvar,id)
 
+	end
+
+!**************************************************************
+
+	subroutine lintp_skip_comments(iu,string,ierr)
+
+	implicit none
+
+	integer iu
+	character*(*) string
+	integer ierr
+
+	do			!look for first data line skipping comments
+	  read(iu,'(a)',iostat=ierr) string
+	  if( ierr /= 0 ) return
+	  string = adjustl(string)
+	  if( string == ' ' ) cycle			!empty line
+	  if( string(1:1) == '#' ) cycle		!comment
+	  exit
+	end do
+
+	end
+
+!**************************************************************
+
+	subroutine lintp_populate_values(id,string)
+
+! populate values
+
+	implicit none
+
+	integer id
+	character*(*) string
+
+	integer ierr,ios
+	integer nvar,iu
+	double precision atime
+
+	iu = pinfo(id)%iunit
+	nvar = pinfo(id)%nvar
+
+	call parse_values(string,id,atime,nvar,pinfo(id)%values1,ierr)
+	if( ierr /= 0 ) goto 98
+	pinfo(id)%atime1 = atime
+
+	read(iu,'(a)',iostat=ios) string
+	if( ios > 0 ) goto 99
+	if( ios < 0 ) then
+	  pinfo(id)%bone_record = .true.
+	else
+	  call parse_values(string,id,atime,nvar,pinfo(id)%values2,ierr)
+	  if( ierr /= 0 ) goto 98
+	  pinfo(id)%atime2 = atime
+	end if
+
+	return
+   98	continue
+	write(6,*) 'error after parse_values'
+	write(6,*) 'file: ',trim(pinfo(id)%file)
+	write(6,*) 'line: ',trim(string)
+	stop 'error stop lintp_populate_values: read error'
+   99	continue
+	write(6,*) 'file: ',trim(pinfo(id)%file)
+	stop 'error stop lintp_populate_values: no data or read error'
+	end
+
+!**************************************************************
+
+	subroutine lintp_reset(id)
+
+	implicit none
+
+	integer id
+
+	integer ierr,iu,nvar
+	character*1024 string
+	
+	if( pinfo(id)%bone_record ) return
+
+!---------------------------------------------------------------
+! rewind file
+!---------------------------------------------------------------
+
+	iu = pinfo(id)%iunit
+	rewind(iu)
+
+!---------------------------------------------------------------
+! skip first lines and get first data string
+!---------------------------------------------------------------
+
+	call lintp_skip_comments(iu,string,ierr)
+	if( ierr /= 0 ) goto 99
+
+	call set_values(string,id,nvar)
+
+!---------------------------------------------------------------
+! read values (populate values)
+!---------------------------------------------------------------
+
+	call lintp_populate_values(id,string)
+
+!---------------------------------------------------------------
+! end of routine
+!---------------------------------------------------------------
+
+	return
+   99	continue
+	write(6,*) 'file: ',trim(pinfo(id)%file)
+	stop 'error stop lintp_populate_values: no data or read error'
 	end
 
 !**************************************************************
@@ -337,6 +436,8 @@
 
 	subroutine lintp_interpolate_d(id,dtime,values,ierr)
 
+	use mod_date
+
 	implicit none
 
 	integer id
@@ -346,6 +447,9 @@
 
 	double precision atime
 	double precision da,ra1,ra2
+	character*20 aline
+
+	ierr = 0
 
 	if( pinfo(id)%bone_record ) then
 	  values = pinfo(id)%values1
@@ -357,13 +461,15 @@
 	if( atime < pinfo(id)%atime1 ) then	!cannot go backward
 	  ierr = 3
 	  write(6,*) 'atime too small for interpolation:'
-	  write(6,*) 'atime  = ',atime
-	  write(6,*) 'atime1 = ',pinfo(id)%atime1
-	  write(6,*) 'atime2 = ',pinfo(id)%atime2
+	  call date_format(atime,aline)
+	  write(6,*) 'atime  = ',atime,aline
+	  call date_format(pinfo(id)%atime1,aline)
+	  write(6,*) 'atime1 = ',pinfo(id)%atime1,aline
+	  call date_format(pinfo(id)%atime2,aline)
+	  write(6,*) 'atime2 = ',pinfo(id)%atime2,aline
 	  return
 	end if
 
-	ierr = 0
 	do
 	  if( atime <= pinfo(id)%atime2 ) exit
 	  pinfo(id)%atime1 = pinfo(id)%atime2
